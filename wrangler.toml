@@ -5,7 +5,7 @@ compatibility_date = "2026-12-14"
 [[d1_databases]]
 binding = "DB"
 database_name = "ashiru-mining-db"
-database_id = "REPLACE_WITH_D1_DATABASE_ID"
+database_id = "1b3cca7d-e8a9-41be-87f2-e5812a8bf382"
 
 [vars]
 APP_NAME = "ASHIRU DISTRIBUTED MINING"
