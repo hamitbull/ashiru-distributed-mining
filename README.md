@@ -41,3 +41,9 @@ Never commit API tokens, wallet private keys, or pool passwords to GitHub.
 ## Status
 
 Starter API only. Per-worker credentials, task leasing, result verification, pool integrations, and the web dashboard are future milestones. The current starter uses one shared control token; do not expose it with a weak token.
+
+## Dashboard
+
+The responsive dashboard is served from the `public/` directory after deployment. Open the Worker URL in a browser, enter the Worker URL and the private `CONTROL_TOKEN`, then press Connect. The dashboard reads worker and summary data from the authenticated API.
+
+The dashboard does not start mining or execute GPU workloads. It only displays registered worker data.
