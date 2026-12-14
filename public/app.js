@@ -1,8 +1,9 @@
 const $ = id => document.getElementById(id);
 const state = { base: "", token: "" };
 function notice(message, kind="") { $("notice").textContent=message; $("notice").className="notice "+kind; }
-async function api(path) {
-  const response=await fetch(state.base+path,{headers:{Authorization:"Bearer "+state.token}});
+function registerNotice(message, kind="") { $("registerNotice").textContent=message; $("registerNotice").className="notice "+kind; }
+async function api(path, options={}) {
+  const response=await fetch(state.base+path,{...options,headers:{"content-type":"application/json",Authorization:"Bearer "+state.token,...(options.headers||{})}});
   const data=await response.json().catch(()=>({}));
   if(!response.ok) throw new Error(data.error||"API error "+response.status);
   return data;
@@ -38,5 +39,19 @@ async function refresh() {
     notice("Connected. Dashboard data updated.","good");
   } catch(error){notice(error.message,"error");}
 }
-$("connect").addEventListener("click",()=>{state.base=$("apiUrl").value.trim().replace(/\/+$/,"");state.token=$("token").value.trim();refresh();});
+$("connect").addEventListener("click",()=>{state.base=$("apiUrl").value.trim().replace(/\/+$/,"");state.token=$("token").value.trim();refresh();registerNotice("API connection ready when dashboard reports Connected.");});
 $("refresh").addEventListener("click",refresh);
+$("registerWorker").addEventListener("click",async()=>{
+  if(!state.base||!state.token){registerNotice("Connect to the API first.","error");return;}
+  const id=$("workerId").value.trim(), name=$("workerName").value.trim();
+  if(!id||!name){registerNotice("Worker ID and worker name are required.","error");return;}
+  const vramText=$("workerVram").value.trim();
+  const payload={id,name,provider:$("workerProvider").value.trim()||"self-hosted",compute_type:$("workerType").value.trim()||"general",gpu_name:$("workerGpu").value.trim()||undefined};
+  if(vramText!=="") payload.vram_mb=Number(vramText);
+  registerNotice("Registering worker…");
+  try {
+    await api("/api/workers/register",{method:"POST",body:JSON.stringify(payload)});
+    registerNotice("Worker registered. Refreshing fleet…","good");
+    await refresh();
+  } catch(error){registerNotice(error.message,"error");}
+});
